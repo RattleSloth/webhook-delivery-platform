@@ -36,4 +36,9 @@ public class EventSubscription {
     protected void onCreate() {
         createdAt = Instant.now();
     }
+
+    public EventSubscription(WebhookEndpoint endpoint, String eventType) {
+    this.endpoint = endpoint;
+    this.eventType = eventType;
+}
 }

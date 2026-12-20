@@ -71,4 +71,9 @@ public class WebhookDelivery {
     protected void onUpdate() {
         updatedAt = Instant.now();
     }
+
+    public WebhookDelivery(WebhookEvent event, WebhookEndpoint endpoint) {
+        this.event = event;
+        this.endpoint = endpoint;
+    }
 }

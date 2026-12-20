@@ -17,6 +17,12 @@ import java.util.UUID;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class WebhookEndpoint {
 
+    public WebhookEndpoint(String name, String targetUrl) {
+        this.name = name;
+        this.targetUrl = targetUrl;
+        this.active = true;
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;

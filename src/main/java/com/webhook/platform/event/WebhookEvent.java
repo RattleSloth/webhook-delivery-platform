@@ -50,4 +50,11 @@ public class WebhookEvent {
     protected void onCreate() {
         createdAt = Instant.now();
     }
+
+    public WebhookEvent(UUID producerId, String eventType, JsonNode payload, String idempotencyKey) {
+        this.producerId = producerId;
+        this.eventType = eventType;
+        this.payload = payload;
+        this.idempotencyKey = idempotencyKey;
+    }
 }
