@@ -36,19 +36,19 @@ class WebhookDeliveryConcurrencyTest {
 
         ExecutorService executor = Executors.newFixedThreadPool(2);
 
-        List<WebhookDelivery> firstClaim = null;
-        List<WebhookDelivery> secondClaim = null;
+        List<ClaimedWebhookDelivery> firstClaim = null;
+        List<ClaimedWebhookDelivery> secondClaim = null;
 
         try {
-            Future<List<WebhookDelivery>> firstWorker = executor.submit(() ->
+            Future<List<ClaimedWebhookDelivery>> firstWorker = executor.submit(() ->
                     transactionTemplate.execute(status -> {
-                        List<WebhookDelivery> deliveries =
+                        List<ClaimedWebhookDelivery> deliveries =
                                 webhookDeliveryService.claimDeliveries(
                                         "concurrency-worker-1", 1);
 
                         firstWorkerClaimed.countDown();
 
-                        try {
+                    try {
                             if (!releaseFirstWorker.await(10, TimeUnit.SECONDS)) {
                                 throw new IllegalStateException(
                                         "Timed out waiting to release first worker");
@@ -63,7 +63,7 @@ class WebhookDeliveryConcurrencyTest {
 
             assertTrue(firstWorkerClaimed.await(10, TimeUnit.SECONDS));
 
-            Future<List<WebhookDelivery>> secondWorker = executor.submit(() ->
+            Future<List<ClaimedWebhookDelivery>> secondWorker = executor.submit(() ->
                     transactionTemplate.execute(status ->
                             webhookDeliveryService.claimDeliveries(
                                     "concurrency-worker-2", 1)));
@@ -78,8 +78,8 @@ class WebhookDeliveryConcurrencyTest {
             assertEquals(1, secondClaim.size());
 
             assertNotEquals(
-                    firstClaim.get(0).getId(),
-                    secondClaim.get(0).getId(),
+                    firstClaim.get(0).deliveryId(),
+                    secondClaim.get(0).deliveryId(),
                     "Both workers must claim different deliveries"
             );
 

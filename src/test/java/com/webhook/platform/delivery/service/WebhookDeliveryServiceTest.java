@@ -35,15 +35,15 @@ public class WebhookDeliveryServiceTest {
     @Test
     void shouldClaimDeliveriesSuccessfully() {
         // Test logic for claiming deliveries
-        List<WebhookDelivery> deliveries = webhookDeliveryService.claimDeliveries("worker-1", 1);
+        List<ClaimedWebhookDelivery> deliveries = webhookDeliveryService.claimDeliveries("worker-1", 1);
 
         assertEquals(1, deliveries.size());
 
-        WebhookDelivery delivery = deliveries.get(0);
+        ClaimedWebhookDelivery delivery = deliveries.get(0);
 
-        assertEquals("IN_PROGRESS", delivery.getStatus());
-        assertEquals("worker-1", delivery.getLockedBy());
-        assertNotNull(delivery.getLockedAt());
+        assertNotNull(delivery.deliveryId());
+        assertNotNull(delivery.targetUrl());
+        assertNotNull(delivery.payload());
 
         // Force Hibernate to write pending changes to PostgreSQL
 entityManager.flush();
@@ -53,7 +53,7 @@ entityManager.clear();
 
 // Fetch the delivery again
 WebhookDelivery persistedDelivery = webhookDeliveryRepository
-        .findById(delivery.getId())
+        .findById(delivery.deliveryId())
         .orElseThrow();
 
 assertEquals("IN_PROGRESS", persistedDelivery.getStatus());

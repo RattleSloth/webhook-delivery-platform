@@ -19,7 +19,7 @@ public class WebhookDeliveryService {
     }
 
     @Transactional
-    public List<WebhookDelivery> claimDeliveries(String workerId, int batchSize){
+    public List<ClaimedWebhookDelivery> claimDeliveries(String workerId, int batchSize){
 
         if(workerId == null || workerId.isBlank()){
             throw new IllegalArgumentException("Worker ID cannot be null or empty");
@@ -37,7 +37,12 @@ public class WebhookDeliveryService {
             delivery.setLockedBy(workerId);
         }
 
-        return deliveries;
-
+        return deliveries.stream()
+            .map(delivery -> new ClaimedWebhookDelivery(
+                delivery.getId(),
+                delivery.getEndpoint().getTargetUrl(),
+                delivery.getEvent().getPayload()
+            ))
+            .toList();
     }
 }

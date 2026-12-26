@@ -49,4 +49,22 @@ public class DeliveryAttempt {
     protected void onCreate() {
         attemptedAt = Instant.now();
     }
+
+    public DeliveryAttempt(
+        WebhookDelivery delivery,
+        int attemptNumber,
+        String outcome,
+        Integer responseStatus,
+        String responseBody,
+        String errorMessage,
+        Long durationMs){
+
+            this.delivery = delivery;
+            this.attemptNumber = attemptNumber;
+            this.outcome = outcome;
+            this.responseStatus = responseStatus;
+            this.responseBody = responseBody;
+            this.errorMessage = errorMessage;
+            this.durationMs = durationMs;
+        }
 }
