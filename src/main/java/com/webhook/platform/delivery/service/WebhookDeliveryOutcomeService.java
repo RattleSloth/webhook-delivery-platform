@@ -9,6 +9,7 @@ import com.webhook.platform.delivery.DeliveryAttempt;
 import com.webhook.platform.delivery.WebhookDelivery;
 import com.webhook.platform.delivery.repository.DeliveryAttemptRepository;
 import com.webhook.platform.delivery.repository.WebhookDeliveryRepository;
+import com.webhook.platform.retry.RetryPolicy;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
@@ -18,10 +19,12 @@ public class WebhookDeliveryOutcomeService {
 
     private final WebhookDeliveryRepository webhookDeliveryRepository;
     private final DeliveryAttemptRepository deliveryAttemptRepository;
+    private final RetryPolicy retryPolicy;
 
-    public WebhookDeliveryOutcomeService(WebhookDeliveryRepository webhookDeliveryRepository, DeliveryAttemptRepository deliveryAttemptRepository){
+    public WebhookDeliveryOutcomeService(WebhookDeliveryRepository webhookDeliveryRepository, DeliveryAttemptRepository deliveryAttemptRepository, RetryPolicy retryPolicy){
         this.webhookDeliveryRepository = webhookDeliveryRepository;
         this.deliveryAttemptRepository = deliveryAttemptRepository;
+        this.retryPolicy = retryPolicy;
     }
 
     @Transactional
@@ -55,9 +58,18 @@ public class WebhookDeliveryOutcomeService {
 
         if(successful) {
             delivery.setStatus("SUCCESS");
-        } else {
+            
+            //old implementation
+        // } else {
+        //     delivery.setStatus("RETRY_SCHEDULED");
+        //     delivery.setNextAttemptAt(Instant.now());
+        // } new implementatiob using retry policy
+        } else if(retryPolicy.shouldRetry(attempNumber)) {
+
             delivery.setStatus("RETRY_SCHEDULED");
-            delivery.setNextAttemptAt(Instant.now());
+            delivery.setNextAttemptAt(retryPolicy.calculateNextAttemptAt(attempNumber, Instant.now()));
+        } else {
+            delivery.setStatus("DEAD");
         }
 
         delivery.setLockedAt(null);
